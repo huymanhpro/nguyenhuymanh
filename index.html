@@ -1,213 +1,299 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DIEP PHI</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            user-select: none;
-        }
-
-        body {
-            background-color: #05050a;
-            overflow: hidden;
-            height: 100vh;
-            width: 100vw;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            cursor: pointer;
-        }
-
-        canvas {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 1;
-        }
-
-        .hint {
-            position: absolute;
-            bottom: 40px;
-            color: rgba(255, 255, 255, 0.5);
-            font-size: 1rem;
-            letter-spacing: 2px;
-            z-index: 2;
-            pointer-events: none;
-            animation: pulse 2s infinite;
-        }
-
-        .name-container {
-            position: relative;
-            z-index: 3;
-            pointer-events: none;
-            text-align: center;
-            opacity: 0;
-            transform: scale(0.5);
-            transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        }
-
-        .name-container.active {
-            opacity: 1;
-            transform: scale(1);
-        }
-
-        .glow-text {
-            font-size: clamp(3rem, 10vw, 7.5rem);
-            font-weight: 900;
-            letter-spacing: 8px;
-            text-transform: uppercase;
-            background: linear-gradient(
-                90deg, 
-                #ff007f, #ff7f00, #ffff00, #00ff7f, #00ffff, #7f00ff, #ff007f
-            );
-            background-size: 300% 300%;
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            animation: rainbowFlow 4s ease infinite;
-            filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.4));
-        }
-
-        @keyframes rainbowFlow {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
-        }
-
-        @keyframes pulse {
-            0%, 100% { opacity: 0.3; }
-            50% { opacity: 0.9; }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NHM - AI 6.1</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+  body {
+    min-height: 100vh;
+    background: radial-gradient(circle at top, #1e293b 0%, #070b14 100%);
+    color: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-bottom: 150px;
+  }
+  .top-bar {
+    width: 100%;
+    padding: 20px;
+    text-align: center;
+    background: rgba(15, 23, 42, 0.78);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .brand {
+    font-size: 26px;
+    font-weight: 900;
+    letter-spacing: 10px;
+    padding-left: 10px;
+    color: #fde047;
+    text-shadow: 0 0 15px rgba(253, 224, 71, 0.65);
+  }
+  .container {
+    width: 100%;
+    max-width: 720px;
+    padding: 32px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .card {
+    background: rgba(30, 41, 59, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 22px;
+    padding: 24px;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(14px);
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .card-title { font-size: 19px; font-weight: 700; }
+  .tag-ver {
+    background: linear-gradient(135deg, #38bdf8, #818cf8);
+    color: #090d16;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+  .tag-live {
+    margin-left: auto;
+    font-size: 11.5px;
+    color: #34d399;
+    background: rgba(16, 185, 129, 0.15);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-weight: 600;
+  }
+  .img-box {
+    display: none;
+    position: relative;
+    margin-bottom: 14px;
+    padding: 10px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px dashed rgba(56, 189, 248, 0.5);
+    border-radius: 14px;
+    text-align: center;
+  }
+  .img-box img { max-height: 170px; max-width: 100%; border-radius: 8px; }
+  .btn-del {
+    position: absolute; top: 8px; right: 8px;
+    background: #ef4444; color: #fff; border: none;
+    width: 26px; height: 26px; border-radius: 50%; cursor: pointer; font-weight: bold;
+  }
+  .row-input { display: flex; gap: 10px; align-items: center; }
+  .btn-cam {
+    width: 48px; height: 48px; border-radius: 14px;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    color: #38bdf8; font-size: 20px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .txt-box {
+    flex: 1; height: 48px; padding: 0 16px; border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: rgba(9, 13, 22, 0.85); color: #fff; font-size: 14.5px; outline: none;
+  }
+  .txt-box:focus { border-color: #38bdf8; }
+  .btn-go {
+    height: 48px; padding: 0 22px; border-radius: 14px; border: none;
+    background: linear-gradient(135deg, #0ea5e9, #6366f1);
+    color: #fff; font-weight: 700; font-size: 14.5px; cursor: pointer; white-space: nowrap;
+  }
+  .btn-go:active { transform: scale(0.97); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .chip {
+    font-size: 12px; padding: 6px 12px; border-radius: 20px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #cbd5e1; cursor: pointer;
+  }
+  .chip:hover { background: rgba(56, 189, 248, 0.2); border-color: #38bdf8; }
+  .ans-box {
+    display: none; margin-top: 18px; padding: 18px; border-radius: 16px;
+    background: rgba(9, 13, 22, 0.88);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    font-size: 14.5px; line-height: 1.7; color: #e2e8f0;
+    max-height: 360px; overflow-y: auto; white-space: pre-line;
+  }
+  .fb-card {
+    background: rgba(30, 41, 59, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 20px; padding: 20px 24px;
+    text-decoration: none; color: #fff;
+    display: flex; align-items: center; justify-content: space-between;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .fb-card:hover { transform: translateY(-3px); border-color: #38bdf8; }
+  .fb-left { display: flex; align-items: center; gap: 14px; }
+  .fb-ico {
+    width: 44px; height: 44px; border-radius: 14px;
+    background: linear-gradient(135deg, #2563eb, #38bdf8);
+    display: flex; align-items: center; justify-content: center; font-size: 22px;
+  }
+  .online-panel {
+    position: fixed; bottom: 16px; right: 16px; width: 255px;
+    background: rgba(11, 17, 30, 0.94);
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    border-radius: 18px; padding: 12px 14px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65); z-index: 40;
+  }
+  .online-head {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; font-weight: 700; color: #34d399;
+    padding-bottom: 8px; margin-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .online-list {
+    list-style: none; max-height: 115px; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .online-row {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11.5px; color: #e2e8f0;
+  }
+  .online-st {
+    font-size: 10px; color: #38bdf8;
+    background: rgba(56, 189, 248, 0.15);
+    padding: 2px 7px; border-radius: 8px;
+  }
+  @media (max-width: 600px) {
+    .online-panel { width: 220px; bottom: 10px; right: 10px; }
+  }
+</style>
 </head>
 <body>
 
-    <canvas id="canvas"></canvas>
+<div class="top-bar">
+  <div class="brand">NHM</div>
+</div>
 
-    <div class="name-container" id="nameBox">
-        <h1 class="glow-text">DIEP PHI</h1>
+<div class="container">
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title">🤖 Trợ Lý</div>
+      <span class="tag-ver">AI 6.1</span>
+      <span class="tag-live">● Sẵn sàng</span>
     </div>
 
-    <div class="hint" id="hintText">Chạm vào màn hình...</div>
+    <div class="img-box" id="imgBox">
+      <button class="btn-del" onclick="delImg()">✕</button>
+      <img id="imgView" alt="Ảnh bài tập">
+    </div>
 
-    <script>
-        const canvas = document.getElementById('canvas');
-        const ctx = canvas.getContext('2d');
-        const nameBox = document.getElementById('nameBox');
-        const hintText = document.getElementById('hintText');
+    <div class="row-input">
+      <label class="btn-cam" title="Gửi ảnh giải bài">
+        📷
+        <input type="file" id="filePick" accept="image/*" style="display:none" onchange="pickImg(this)">
+      </label>
+      <input type="text" id="qInput" class="txt-box" placeholder="Hỏi AI 6.1, giải toán, tra cứu hoặc gửi ảnh..." onkeydown="if(event.key==='Enter') askAI()">
+      <button class="btn-go" onclick="askAI()">Hỏi AI</button>
+    </div>
 
-        let width = canvas.width = window.innerWidth;
-        let height = canvas.height = window.innerHeight;
-        let particles = [];
-        let hue = 0;
+    <div class="chips">
+      <span class="chip" onclick="fastAsk('2x + 15 = 45')">📐 Giải PT: 2x + 15 = 45</span>
+      <span class="chip" onclick="fastAsk('125 * 48 + 360 / 12')">🧮 Tính nhanh</span>
+      <span class="chip" onclick="fastAsk('Việt Nam')">🇻🇳 Tra cứu: Việt Nam</span>
+      <span class="chip" onclick="document.getElementById('filePick').click()">🖼️ Tải ảnh giải bài</span>
+    </div>
 
-        window.addEventListener('resize', () => {
-            width = canvas.width = window.innerWidth;
-            height = canvas.height = window.innerHeight;
-        });
+    <div class="ans-box" id="ansBox"></div>
+  </div>
 
-        class Particle {
-            constructor(x, y, hue, isBurst) {
-                this.x = x;
-                this.y = y;
-                this.hue = hue + (Math.random() * 60 - 30);
-                this.size = isBurst ? Math.random() * 5 + 2 : Math.random() * 3 + 1;
-                
-                const angle = Math.random() * Math.PI * 2;
-                const speed = isBurst ? Math.random() * 8 + 2 : Math.random() * 2 + 0.5;
-                
-                this.vx = Math.cos(angle) * speed;
-                this.vy = Math.sin(angle) * speed;
-                this.alpha = 1;
-                this.decay = isBurst ? Math.random() * 0.015 + 0.01 : Math.random() * 0.02 + 0.01;
-                this.gravity = isBurst ? 0.06 : 0;
-            }
+  <a class="fb-card" id="fbLink" href="#" target="_blank" rel="noopener">
+    <div class="fb-left">
+      <div class="fb-ico">💬</div>
+      <div>
+        <div style="font-weight:700; font-size:15.5px; margin-bottom:2px;">Liên Hệ Hỗ Trợ</div>
+        <div style="font-size:12.5px; color:#94a3b8;">Nhắn tin trực tiếp Facebook Nguyễn Huy Mạnh</div>
+      </div>
+    </div>
+    <div style="color:#38bdf8; font-size:18px; font-weight:bold;">→</div>
+  </a>
+</div>
 
-            update() {
-                this.vx *= 0.96;
-                this.vy *= 0.96;
-                this.vy += this.gravity;
-                this.x += this.vx;
-                this.y += this.vy;
-                this.alpha -= this.decay;
-            }
+<div class="online-panel">
+  <div class="online-head">
+    <span>🟢 Đang hoạt động</span>
+    <span id="cntUser">8 người</span>
+  </div>
+  <ul class="online-list" id="lstUser"></ul>
+</div>
 
-            draw() {
-                ctx.save();
-                ctx.globalAlpha = Math.max(0, this.alpha);
-                ctx.beginPath();
-                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-                ctx.fillStyle = `hsl(${this.hue}, 100%, 60%)`;
-                ctx.shadowBlur = 15;
-                ctx.shadowColor = `hsl(${this.hue}, 100%, 60%)`;
-                ctx.fill();
-                ctx.restore();
-            }
+<script>
+  // Gán link Facebook chuẩn xác
+  document.getElementById('fbLink').href = "https://" + "https://facebook.com";
+
+  var hasImg = false;
+
+  function fastAsk(txt) {
+    document.getElementById('qInput').value = txt;
+    askAI();
+  }
+
+  function pickImg(el) {
+    if (!el.files || !el.files[0]) return;
+    var r = new FileReader();
+    r.onload = function(e) {
+      hasImg = true;
+      document.getElementById('imgView').src = e.target.result;
+      document.getElementById('imgBox').style.display = 'block';
+    };
+    r.readAsDataURL(el.files[0]);
+  }
+
+  function delImg() {
+    hasImg = false;
+    document.getElementById('filePick').value = '';
+    document.getElementById('imgBox').style.display = 'none';
+  }
+
+  function calcMath(raw) {
+    var s = raw.toLowerCase()
+      .replace(/giải phương trình|tính|bằng bao nhiêu|tìm x|:|\?/g, '')
+      .replace(/×/g, '*').replace(/÷/g, '/').trim();
+
+    // Phương trình bậc 1: ax + b = c
+    var m = s.match(/^([+-]?\d*\.?\d*)x\s*([+-]\s*\d+\.?\d*)?\s*=\s*([+-]?\d+\.?\d*)$/);
+    if (m) {
+      var a = (m[1] === '' || m[1] === '+') ? 1 : (m[1] === '-' ? -1 : parseFloat(m[1]));
+      var b = m[2] ? parseFloat(m[2].replace(/\s+/g, '')) : 0;
+      var c = parseFloat(m[3]);
+      if (a !== 0) {
+        var x = (c - b) / a;
+        return "📐 AI 6.1 - Hướng dẫn giải:\n• Đề bài: " + s + "\n• Chuyển vế: " + a + "x = " + (c - b) + "\n✅ Đáp án: x = " + Number(x.toFixed(4));
+      }
+    }
+
+    // Tính toán số học cơ bản
+    if (/^[0-9+\-*/().\s]+$/.test(s) && /[+\-*/]/.test(s)) {
+      try {
+        var val = Function('"use strict";return (' + s + ')')();
+        if (isFinite(val)) {
+          return "🧮 AI 6.1 - Kết quả tính toán:\n• Biểu thức: " + s + "\n✅ Đáp án: " + Number(val.toFixed(6));
         }
+      } catch (e) {}
+    }
+    return null;
+  }
 
-        function createBurst(x, y, count = 80) {
-            for (let i = 0; i < count; i++) {
-                particles.push(new Particle(x, y, hue, true));
-            }
-        }
+  async function askAI() {
+    var q = document.getElementById('qInput').value.trim();
+    var box = document.getElementById('ansBox');
+    if (!q && !hasImg) return;
 
-        function triggerMagic(x, y) {
-            nameBox.classList.add('active');
-            hintText.style.display = 'none';
-            createBurst(x, y, 100);
-            
-            // Tạo thêm pháo hoa xung quanh chữ
-            setTimeout(() => {
-                createBurst(width / 2 - 150, height / 2 - 50, 50);
-                createBurst(width / 2 + 150, height / 2 + 50, 50);
-            }, 200);
-        }
+    box.style.display = 'block';
+    box.textContent = "⏳ AI 6.1 đang phân tích câu hỏi của bạn...";
 
-        // Hỗ trợ cả chuột và cảm ứng điện thoại
-        window.addEventListener('mousedown', (e) => {
-            triggerMagic(e.clientX, e.clientY);
-        });
-
-        window.addEventListener('touchstart', (e) => {
-            const touch = e.touches[0];
-            triggerMagic(touch.clientX, touch.clientY);
-        });
-
-        // Hiệu ứng vệt sáng nhẹ khi di chuyển chuột
-        window.addEventListener('mousemove', (e) => {
-            if (Math.random() < 0.4) {
-                particles.push(new Particle(e.clientX, e.clientY, hue, false));
-            }
-        });
-
-        function animate() {
-            // Tạo hiệu ứng đuôi sao băng mờ dần
-            ctx.fillStyle = 'rgba(5, 5, 10, 0.18)';
-            ctx.fillRect(0, 0, width, height);
-
-            hue += 1.5;
-
-            for (let i = particles.length - 1; i >= 0; i--) {
-                particles[i].update();
-                particles[i].draw();
-
-                if (particles[i].alpha <= 0) {
-                    particles.splice(i, 1);
-                }
-            }
-
-            requestAnimationFrame(animate);
-        }
-
-        animate();
-    </script>
-</body>
-</html>
-
+    if (hasImg && !q) {
+      box.textContent = "🖼️ AI 6.1 đã nhận ảnh bài tập của bạn!\n💡 Hãy nhập thêm đề bài hoặc từ khóa chính trong ảnh vào ô trên rồi bấm Hỏi AI để nhận lời giải chi tiết.";
